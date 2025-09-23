@@ -1,24 +1,27 @@
 class MenuItemsController < ApplicationController
-  before_action :set_menu
-  before_action :set_menu_item, only: [:show]
-
   def index
-    render json: @menu.menu_items
+    if params[:menu_id]
+      menu = Menu.find_by(id: params[:menu_id])
+      return render json: { error: "Menu not found" }, status: 404 unless menu
+      render json: menu.menu_items
+    else
+      render json: MenuItem.all
+    end
   end
 
   def show
-    render json: @menu_item
-  end
+    menu_item = if params[:menu_id]
+                  menu = Menu.find_by(id: params[:menu_id])
+                  return render json: { error: "Menu not found" }, status: 404 unless menu
+                  menu.menu_items.find_by(id: params[:id])
+                else
+                  MenuItem.find_by(id: params[:id])
+                end
 
-  private
-
-  def set_menu
-    @menu = Menu.find_by(id: params[:menu_id])
-    render json: { error: "Menu not found" }, status: :not_found unless @menu
-  end
-
-  def set_menu_item
-    @menu_item = @menu.menu_items.find_by(id: params[:id])
-    render json: { error: "MenuItem not found" }, status: :not_found unless @menu_item
+    if menu_item
+      render json: menu_item
+    else
+      render json: { error: "MenuItem not found" }, status: 404
+    end
   end
 end

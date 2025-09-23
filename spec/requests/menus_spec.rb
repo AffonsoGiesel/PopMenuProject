@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Menus API", type: :request do
-  let!(:menus) { create_list(:menu, 3) }
+  let!(:restaurant) { create(:restaurant) }
+  let!(:menus) { create_list(:menu, 3, restaurant: restaurant) }
   let(:menu_id) { menus.first.id }
 
   describe "GET /menus" do
@@ -39,6 +40,18 @@ RSpec.describe "Menus API", type: :request do
       it "returns status 404" do
         expect(response).to have_http_status(404)
       end
+    end
+  end
+
+  describe "GET /restaurants/:id/menus" do
+    before { get "/restaurants/#{restaurant.id}/menus" }
+
+    it "returns all menus for the restaurant" do
+      expect(JSON.parse(response.body).size).to eq(3)
+    end
+
+    it "returns status 200" do
+      expect(response).to have_http_status(200)
     end
   end
 end

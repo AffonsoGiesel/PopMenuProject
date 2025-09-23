@@ -1,8 +1,9 @@
 Rails.application.routes.draw do
-  
-  get "up" => "rails/health#show", as: :rails_health_check
+  resources :restaurants, only: [:index, :show] do
+    resources :menus, only: [:index, :show]
+  end
 
-  resources :menus do
+  resources :menus, only: [:index, :show] do
     resources :menu_items, only: [:index, :show]
   end
 end

@@ -4,7 +4,7 @@ RSpec.describe Menu, type: :model do
   subject { build(:menu) }
 
   describe "associations" do
-    it { should have_many(:menu_items).dependent(:destroy) }
+    it { should have_and_belong_to_many(:menu_items) }
   end
 
   describe "validations" do
